@@ -34,19 +34,6 @@
       "name": "600025.xyz",
       "tags": ["Spaceship", "Cloudflare DNS", ".xyz"],
       "notes": "Spaceship 注册，Cloudflare 解析"
-    },
-    {
-      "domain": "github.com",
-      "name": "GitHub",
-      "tags": ["示例", "代码托管"],
-      "notes": "示例域名，你可以在 domains.json 中自由增删或替换为自己的域名"
-    },
-    {
-      "domain": "cloudflare.com",
-      "name": "Cloudflare",
-      "tags": ["示例", "基础设施"],
-      "notes": "也可直接写纯字符串，例如下面的 example.com"
-    },
-    "example.com"
+    }
   ]
 }
