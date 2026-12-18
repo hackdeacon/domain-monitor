@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "domain-monitor",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": {
+    "enabled": true
+  }
+  // 可选：如希望在 Cloudflare 网页端直接增删域名并持久化跨节点缓存，
+  // 运行 `npx wrangler kv namespace create DOMAIN_CACHE` 后取消下方注释并填入 id：
+  // ,
+  // "kv_namespaces": [
+  //   {
+  //     "binding": "DOMAIN_CACHE",
+  //     "id": "YOUR_KV_NAMESPACE_ID"
+  //   }
+  // ]
+  // 可选：定时自动刷新缓存（例如每小时刷新最旧的两个域名）：
+  // ,
+  // "triggers": {
+  //   "crons": ["0 * * * *"]
+  // }
+}

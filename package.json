@@ -1,0 +1,15 @@
+{
+  "name": "domain-monitor",
+  "version": "1.0.0",
+  "description": "Public domain monitoring dashboard using RDAP/WHOIS, TLS/SSL, Certificate Transparency (crt.sh), DoH DNS, HTTP & IP intelligence (Node.js + Cloudflare Workers)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

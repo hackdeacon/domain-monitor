@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DomainWatch — 域名监控</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Montserrat:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Minimal Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <a href="/" class="brand">
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.6" />
+            <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.35" />
+            <path d="M3 12h18" stroke="currentColor" stroke-width="1.35" />
+          </svg>
+          <span class="brand-name">DomainWatch</span>
+        </a>
+        <span class="header-meta">
+          <code id="configPathLabel">domains.json</code>
+          <span class="dot">·</span>
+          <span id="refreshIntervalLabel">60</span>m
+          <span id="runtimeBadge" class="runtime-tag"></span>
+        </span>
+        <span id="scanProgressWrap" class="scan-status hidden">
+          <span class="spinner"></span>
+          <span id="scanProgressText">扫描中...</span>
+        </span>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btnAddDomain" class="btn btn-ghost btn-sm" type="button">+ 添加域名</button>
+        <button id="btnEditConfig" class="btn btn-ghost btn-sm" type="button">
+          <span id="editConfigLabel">domains.json</span>
+        </button>
+        <button id="btnExportJson" class="btn btn-ghost btn-sm" type="button">导出</button>
+        <button id="btnThemeToggle" class="theme-switch" type="button" title="切换浅色 / 深色主题" aria-label="切换主题">
+          <span class="theme-opt" data-mode="light">浅</span>
+          <span class="theme-opt" data-mode="dark">深</span>
+        </button>
+        <button id="btnRefreshAll" class="btn btn-primary btn-sm" type="button">
+          <svg class="btn-icon-svg" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M13.5 8a5.5 5.5 0 1 1-1.4-3.65M13.5 2.5v2.75h-2.75" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span id="refreshAllLabel">刷新全部</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Single-Row Filter & Search Bar -->
+    <section class="toolbar" aria-label="筛选与搜索">
+      <div class="filter-tabs" role="group" aria-label="状态筛选">
+        <button class="filter-tab active" data-filter="all" type="button">
+          全部 <span class="count" id="countAll">0</span>
+        </button>
+        <button class="filter-tab" data-filter="alerts" type="button">
+          异常告警 <span class="count" id="countAlerts">0</span>
+        </button>
+        <button class="filter-tab" data-filter="domain_expiring" type="button">
+          域名临期 <span class="count" id="countDomain">0</span>
+        </button>
+        <button class="filter-tab" data-filter="ssl_issue" type="button">
+          SSL 告警 <span class="count" id="countSsl">0</span>
+        </button>
+        <button class="filter-tab" data-filter="http_issue" type="button">
+          访问异常 <span class="count" id="countHttp">0</span>
+        </button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.4" />
+            <path d="M10.7 10.7L13.5 13.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="搜索域名、注册商、IP、子域名..."
+            autocomplete="off"
+          />
+        </div>
+        <select id="tagFilter" class="select-clean hidden" aria-label="按标签筛选">
+          <option value="">全部标签</option>
+        </select>
+        <select id="sortSelect" class="select-clean" aria-label="排序方式">
+          <option value="default">默认排序</option>
+          <option value="domain_expiry">域名到期升序</option>
+          <option value="ssl_expiry">SSL 到期升序</option>
+          <option value="health_asc">健康分升序</option>
+          <option value="latency_desc">延迟降序</option>
+          <option value="subdomains_desc">子域名数量</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Clean Domain Table -->
+    <main class="surface-card">
+      <div class="table-wrap">
+        <table class="domain-table">
+          <thead>
+            <tr>
+              <th>域名</th>
+              <th>注册有效期</th>
+              <th>SSL 证书</th>
+              <th>HTTP 与节点</th>
+              <th>安全 &amp; CT 子域</th>
+              <th class="col-actions"></th>
+            </tr>
+          </thead>
+          <tbody id="domainTableBody">
+            <tr>
+              <td colspan="6" class="empty-state">正在加载监控数据...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- Subtle Footer -->
+    <footer class="footer">
+      <span>RDAP · WHOIS · TLS · crt.sh / CertSpotter · DoH DNS · IP/ASN · Wayback</span>
+      <span id="footerStats">已监控 0 个域名 · 发现 0 个子域名</span>
+    </footer>
+  </div>
+
+  <!-- Detail Modal / Slide-like Sheet -->
+  <div id="detailModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detailDomainTitle">
+    <div class="modal-panel modal-large">
+      <div class="modal-header">
+        <div class="detail-title-group">
+          <img id="detailFavicon" class="favicon-lg" src="" alt="" />
+          <div>
+            <div class="detail-title-row">
+              <h2 id="detailDomainTitle">example.com</h2>
+              <a id="detailExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="ext-link">↗</a>
+              <span id="detailHealthBadge" class="badge">--</span>
+            </div>
+            <p class="detail-sub" id="detailSubtitle"></p>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnDetailRescan" class="btn btn-ghost btn-sm" type="button">重新扫描</button>
+          <button id="btnCloseDetail" class="btn-icon-close" type="button" aria-label="关闭详情">✕</button>
+        </div>
+      </div>
+
+      <div class="tabs-bar" role="tablist">
+        <button class="tab-btn active" data-tab="overview" type="button">注册与总览</button>
+        <button class="tab-btn" data-tab="ssl" type="button">SSL 证书</button>
+        <button class="tab-btn" data-tab="ct" type="button">CT 子域名 (<span id="tabCtCount">0</span>)</button>
+        <button class="tab-btn" data-tab="dns" type="button">DNS 记录</button>
+        <button class="tab-btn" data-tab="http" type="button">HTTP &amp; IP / 存档</button>
+      </div>
+
+      <div id="detailBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Add Domain Modal -->
+  <div id="addModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
+    <div class="modal-panel modal-small">
+      <div class="modal-header">
+        <h2 id="addModalTitle">添加监控域名</h2>
+        <button id="btnCloseAdd" class="btn-icon-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="addDomainForm" class="modal-body form-stack">
+        <label class="field">
+          <span>域名 *</span>
+          <input id="inputDomain" type="text" placeholder="example.com" required />
+        </label>
+        <label class="field">
+          <span>名称（可选）</span>
+          <input id="inputName" type="text" placeholder="如：主站" />
+        </label>
+        <label class="field">
+          <span>标签（逗号分隔，可选）</span>
+          <input id="inputTags" type="text" placeholder="生产, Cloudflare" />
+        </label>
+        <label class="field">
+          <span>备注（可选）</span>
+          <textarea id="inputNotes" rows="2" placeholder="用途或续费备注"></textarea>
+        </label>
+        <div id="addFormError" class="form-error hidden"></div>
+        <div class="form-actions">
+          <button type="button" id="btnCancelAdd" class="btn btn-ghost">取消</button>
+          <button type="submit" class="btn btn-primary">添加并扫描</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Config Editor Modal -->
+  <div id="configModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="configModalTitle">
+    <div class="modal-panel modal-medium">
+      <div class="modal-header">
+        <div>
+          <h2 id="configModalTitle">domains.json</h2>
+          <p class="detail-sub">监控配置文件，支持字符串或带 name / tags / notes 的对象</p>
+        </div>
+        <button id="btnCloseConfig" class="btn-icon-close" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body form-stack">
+        <textarea id="configTextarea" class="code-editor" rows="16" spellcheck="false"></textarea>
+        <div id="configFormError" class="form-error hidden"></div>
+        <div class="form-actions">
+          <button type="button" id="btnFormatConfig" class="btn btn-ghost">格式化</button>
+          <div style="flex:1"></div>
+          <button type="button" id="btnCancelConfig" class="btn btn-ghost">取消</button>
+          <button type="button" id="btnSaveConfig" class="btn btn-primary">保存配置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
