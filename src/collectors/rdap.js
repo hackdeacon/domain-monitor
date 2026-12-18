@@ -214,8 +214,14 @@ function parseDateSafe(str) {
 }
 
 function parseWhoisText(rawText, domain) {
-  const lines = rawText.split(/\r?\n/);
+  // Ignore IANA TLD referral preamble when macOS `whois` includes `# whois.<registry>` sections
+  const sectionMarkers = [...rawText.matchAll(/^#\s+[a-z0-9.-]+/gim)];
+  const relevantText =
+    sectionMarkers.length > 0 ? rawText.slice(sectionMarkers[sectionMarkers.length - 1].index) : rawText;
+
+  const lines = relevantText.split(/\r?\n/);
   let registrar = '';
+  let registrantOrg = '';
   let createdAt = null;
   let expiresAt = null;
   let updatedAt = null;
@@ -232,6 +238,8 @@ function parseWhoisText(rawText, domain) {
 
     if (!registrar && (key === 'registrar' || key === 'sponsoring registrar')) {
       registrar = val;
+    } else if (!registrantOrg && (key === 'registrant' || key === 'registrant organization')) {
+      registrantOrg = val;
     } else if (!createdAt && (key === 'creation date' || key === 'created on' || key === 'registration time' || key === 'registered on')) {
       createdAt = parseDateSafe(val);
     } else if (
@@ -264,7 +272,7 @@ function parseWhoisText(rawText, domain) {
     sourceUrl: `whois://${domain}`,
     domain,
     registrar,
-    registrantOrg: '',
+    registrantOrg,
     abuseContact: '',
     createdAt,
     updatedAt,

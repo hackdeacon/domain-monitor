@@ -6,6 +6,36 @@
   },
   "domains": [
     {
+      "domain": "hackdeacon.cn",
+      "name": "hackdeacon",
+      "tags": ["阿里云", "Cloudflare DNS", ".cn"],
+      "notes": "阿里云注册，Cloudflare 解析"
+    },
+    {
+      "domain": "hackstory.cn",
+      "name": "hackstory",
+      "tags": ["阿里云", "Cloudflare DNS", ".cn"],
+      "notes": "阿里云注册，Cloudflare 解析"
+    },
+    {
+      "domain": "hackimi.cn",
+      "name": "无畏契约名片",
+      "tags": ["腾讯云", "Cloudflare DNS", ".cn"],
+      "notes": "腾讯云注册，Cloudflare 解析"
+    },
+    {
+      "domain": "kiringo.cn",
+      "name": "KirinGo 麒麟智聘",
+      "tags": ["腾讯云", "Cloudflare DNS", ".cn"],
+      "notes": "AI 智能招聘平台，腾讯云注册，Cloudflare 解析"
+    },
+    {
+      "domain": "600025.xyz",
+      "name": "600025.xyz",
+      "tags": ["Spaceship", "Cloudflare DNS", ".xyz"],
+      "notes": "Spaceship 注册，Cloudflare 解析"
+    },
+    {
       "domain": "github.com",
       "name": "GitHub",
       "tags": ["示例", "代码托管"],
